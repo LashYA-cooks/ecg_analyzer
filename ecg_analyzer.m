@@ -39,3 +39,25 @@ plot(t, sig), hold on
 plot(t(peaks), sig(peaks), 'ro')
 xlabel('Time (s)'), ylabel('Height (pixels)')
 title(sprintf('Heart rate: %.0f bpm', bpm))
+
+%% Heartbeat animation
+beatTimes = t(peaks);
+beep = sin(2*pi*880*(0:1/8000:0.08));   % short 880 Hz tone
+
+figure
+plot(t, sig), hold on
+dot = plot(t(1), sig(1), 'ro', 'MarkerFaceColor', 'r');
+next = 1;
+tic
+while toc < t(end)
+    now_s = toc;
+    k = find(t <= now_s, 1, 'last');
+    set(dot, 'XData', t(k), 'YData', sig(k))
+    if next <= numel(beatTimes) && now_s >= beatTimes(next)
+        sound(beep, 8000)
+        next = next + 1;
+    end
+    drawnow
+end
+%% 
+
